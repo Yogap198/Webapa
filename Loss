@@ -1,0 +1,708 @@
+```jsx
+import React, { useState, useEffect } from "react";
+import { Home, Search, Filter, Heart, Phone, MapPin, Bath, Bed, Square, ChevronRight, Star, X, Menu } from "lucide-react";
+
+const App = () => {
+  const [properties, setProperties] = useState([]);
+  const [filteredProperties, setFilteredProperties] = useState([]);
+  const [selectedProperty, setSelectedProperty] = useState(null);
+  const [showFilter, setShowFilter] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [priceRange, setPriceRange] = useState([0, 5000000000]);
+  const [propertyType, setPropertyType] = useState("all");
+  const [bedrooms, setBedrooms] = useState("");
+  const [bathrooms, setBathrooms] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const propertiesData = [
+    {
+      id: 1,
+      title: "Modern Villa with Pool",
+      location: "Jakarta Selatan, Jakarta",
+      price: 2500000000,
+      type: "villa",
+      bedrooms: 4,
+      bathrooms: 3,
+      area: 320,
+      image: "https://placehold.co/400x300/1e40af/ffffff?text=Modern+Villa",
+      rating: 4.8,
+      reviews: 24,
+      features: ["Swimming Pool", "Garage", "Garden", "Security"],
+      description: "Beautiful modern villa with private pool and garden. Located in a quiet neighborhood with 24/7 security.",
+      agent: "Budi Santoso",
+      agentImage: "https://placehold.co/80x80/6366f1/ffffff?text=BS"
+    },
+    {
+      id: 2,
+      title: "Luxury Apartment Downtown",
+      location: "Central Park, Jakarta",
+      price: 1800000000,
+      type: "apartment",
+      bedrooms: 3,
+      bathrooms: 2,
+      area: 180,
+      image: "https://placehold.co/400x300/059669/ffffff?text=Luxury+Apartment",
+      rating: 4.9,
+      reviews: 31,
+      features: ["Gym", "Swimming Pool", "Parking", "24/7 Security"],
+      description: "Luxury apartment in the heart of the city with stunning views and premium amenities.",
+      agent: "Siti Rahayu",
+      agentImage: "https://placehold.co/80x80/ec4899/ffffff?text=SR"
+    },
+    {
+      id: 3,
+      title: "Cozy Family House",
+      location: "BSD City, Tangerang",
+      price: 1200000000,
+      type: "house",
+      bedrooms: 3,
+      bathrooms: 2,
+      area: 200,
+      image: "https://placehold.co/400x300/7c2d12/ffffff?text=Family+House",
+      rating: 4.6,
+      reviews: 18,
+      features: ["Garden", "Garage", "Near School", "Quiet Area"],
+      description: "Perfect family home in a safe and quiet neighborhood with easy access to schools and shopping centers.",
+      agent: "Andi Wijaya",
+      agentImage: "https://placehold.co/80x80/9333ea/ffffff?text=AW"
+    },
+    {
+      id: 4,
+      title: "Penthouse with City View",
+      location: "SCBD, Jakarta",
+      price: 4500000000,
+      type: "penthouse",
+      bedrooms: 4,
+      bathrooms: 4,
+      area: 450,
+      image: "https://placehold.co/400x300/1f2937/ffffff?text=Penthouse",
+      rating: 4.9,
+      reviews: 28,
+      features: ["Private Elevator", "Roof Garden", "Jacuzzi", "Concierge"],
+      description: "Exclusive penthouse with panoramic city views and luxurious amenities.",
+      agent: "Dewi Lestari",
+      agentImage: "https://placehold.co/80x80/06b6d4/ffffff?text=DL"
+    },
+    {
+      id: 5,
+      title: "Modern Studio Apartment",
+      location: "Kemang, Jakarta",
+      price: 850000000,
+      type: "apartment",
+      bedrooms: 1,
+      bathrooms: 1,
+      area: 60,
+      image: "https://placehold.co/400x300/dc2626/ffffff?text=Studio+Apartment",
+      rating: 4.5,
+      reviews: 15,
+      features: ["Gym", "Co-working Space", "Cafe", "Secure Parking"],
+      description: "Modern studio apartment perfect for young professionals in a vibrant neighborhood.",
+      agent: "Rudi Hartono",
+      agentImage: "https://placehold.co/80x80/16a34a/ffffff?text=RH"
+    },
+    {
+      id: 6,
+      title: "Luxury Beachfront Villa",
+      location: "Bali, Nusa Dua",
+      price: 3800000000,
+      type: "villa",
+      bedrooms: 5,
+      bathrooms: 4,
+      area: 500,
+      image: "https://placehold.co/400x300/0891b2/ffffff?text=Beachfront+Villa",
+      rating: 4.9,
+      reviews: 42,
+      features: ["Private Beach", "Infinity Pool", "Butler Service", "Spa"],
+      description: "Stunning beachfront villa with direct access to the beach and world-class amenities.",
+      agent: "Putu Surya",
+      agentImage: "https://placehold.co/80x80/f59e0b/ffffff?text=PS"
+    },
+    {
+      id: 7,
+      title: "Contemporary Townhouse",
+      location: "Pondok Indah, Jakarta",
+      price: 1600000000,
+      type: "townhouse",
+      bedrooms: 3,
+      bathrooms: 3,
+      area: 220,
+      image: "https://placehold.co/400x300/7c3aed/ffffff?text=Townhouse",
+      rating: 4.7,
+      reviews: 22,
+      features: ["Garage", "Garden", "Clubhouse", "Security"],
+      description: "Contemporary townhouse in a prestigious gated community with excellent facilities.",
+      agent: "Lina Mulyani",
+      agentImage: "https://placehold.co/80x80/ef4444/ffffff?text=LM"
+    },
+    {
+      id: 8,
+      title: "Executive Office Space",
+      location: "Sudirman Central Business District",
+      price: 3200000000,
+      type: "office",
+      bedrooms: 0,
+      bathrooms: 2,
+      area: 350,
+      image: "https://placehold.co/400x300/1e293b/ffffff?text=Office+Space",
+      rating: 4.8,
+      reviews: 19,
+      features: ["Conference Room", "Reception", "Parking", "High-speed Internet"],
+      description: "Premium office space in the heart of the business district with modern facilities.",
+      agent: "Hendra Wijaya",
+      agentImage: "https://placehold.co/80x80/059669/ffffff?text=HW"
+    }
+  ];
+
+  const propertyTypes = [
+    { value: "all", label: "All Properties" },
+    { value: "house", label: "House" },
+    { value: "apartment", label: "Apartment" },
+    { value: "villa", label: "Villa" },
+    { value: "penthouse", label: "Penthouse" },
+    { value: "townhouse", label: "Townhouse" },
+    { value: "office", label: "Office" }
+  ];
+
+  useEffect(() => {
+    setProperties(propertiesData);
+    setFilteredProperties(propertiesData);
+  }, []);
+
+  useEffect(() => {
+    let filtered = propertiesData;
+
+    // Apply search term
+    if (searchTerm) {
+      filtered = filtered.filter(property =>
+        property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        property.location.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Apply price range
+    filtered = filtered.filter(property =>
+      property.price >= priceRange[0] && property.price <= priceRange[1]
+    );
+
+    // Apply property type
+    if (propertyType !== "all") {
+      filtered = filtered.filter(property => property.type === propertyType);
+    }
+
+    // Apply bedrooms
+    if (bedrooms) {
+      filtered = filtered.filter(property => property.bedrooms >= parseInt(bedrooms));
+    }
+
+    // Apply bathrooms
+    if (bathrooms) {
+      filtered = filtered.filter(property => property.bathrooms >= parseInt(bathrooms));
+    }
+
+    setFilteredProperties(filtered);
+    setCurrentPage(1);
+  }, [searchTerm, priceRange, propertyType, bedrooms, bathrooms]);
+
+  const formatPrice = (price) => {
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(price);
+  };
+
+  const handlePriceChange = (e, index) => {
+    const newRange = [...priceRange];
+    newRange[index] = parseInt(e.target.value);
+    setPriceRange(newRange);
+  };
+
+  const PropertyCard = ({ property }) => (
+    <div className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+      <div className="relative">
+        <img
+          src={property.image}
+          alt={property.title}
+          className="w-full h-64 object-cover"
+        />
+        <button className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-md hover:bg-gray-50 transition-colors">
+          <Heart className="w-5 h-5 text-gray-600" />
+        </button>
+        <div className="absolute bottom-4 left-4 bg-white px-3 py-1 rounded-full text-sm font-semibold text-blue-600">
+          {property.type.charAt(0).toUpperCase() + property.type.slice(1)}
+        </div>
+      </div>
+      
+      <div className="p-6">
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-xl font-bold text-gray-900 hover:text-blue-600 cursor-pointer" onClick={() => setSelectedProperty(property)}>
+            {property.title}
+          </h3>
+          <div className="flex items-center text-yellow-500">
+            <Star className="w-4 h-4 fill-current" />
+            <span className="text-sm text-gray-600 ml-1">{property.rating}</span>
+          </div>
+        </div>
+        
+        <div className="flex items-center text-gray-600 mb-4">
+          <MapPin className="w-4 h-4 mr-1" />
+          <span className="text-sm">{property.location}</span>
+        </div>
+        
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex space-x-4 text-sm text-gray-600">
+            <div className="flex items-center">
+              <Bed className="w-4 h-4 mr-1" />
+              <span>{property.bedrooms} Bed</span>
+            </div>
+            <div className="flex items-center">
+              <Bath className="w-4 h-4 mr-1" />
+              <span>{property.bathrooms} Bath</span>
+            </div>
+            <div className="flex items-center">
+              <Square className="w-4 h-4 mr-1" />
+              <span>{property.area} m²</span>
+            </div>
+          </div>
+        </div>
+        
+        <div className="border-t pt-4">
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-bold text-blue-600">{formatPrice(property.price)}</span>
+            <button
+              onClick={() => setSelectedProperty(property)}
+              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
+            >
+              View Details
+              <ChevronRight className="w-4 h-4 ml-1" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const PropertyModal = ({ property, onClose }) => (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-xl max-w-4xl w-full max-h-screen overflow-y-auto">
+        <div className="relative">
+          <img
+            src={property.image}
+            alt={property.title}
+            className="w-full h-96 object-cover rounded-t-xl"
+          />
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-2 bg-white rounded-full shadow-md hover:bg-gray-50"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          <div className="absolute bottom-4 left-4 bg-white px-3 py-1 rounded-full text-sm font-semibold text-blue-600">
+            {property.type.charAt(0).toUpperCase() + property.type.slice(1)}
+          </div>
+        </div>
+        
+        <div className="p-8">
+          <div className="flex items-start justify-between mb-6">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">{property.title}</h2>
+              <div className="flex items-center text-gray-600 mb-4">
+                <MapPin className="w-5 h-5 mr-2" />
+                <span className="text-lg">{property.location}</span>
+              </div>
+              <div className="flex items-center">
+                <div className="flex items-center text-yellow-500 mr-4">
+                  <Star className="w-5 h-5 fill-current" />
+                  <span className="ml-1">{property.rating}</span>
+                </div>
+                <span className="text-gray-600">({property.reviews} reviews)</span>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-4xl font-bold text-blue-600 mb-2">{formatPrice(property.price)}</div>
+              <div className="text-sm text-gray-600">per property</div>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div className="bg-gray-50 p-4 rounded-lg text-center">
+              <Bed className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+              <div className="font-semibold text-lg">{property.bedrooms}</div>
+              <div className="text-gray-600">Bedrooms</div>
+            </div>
+            <div className="bg-gray-50 p-4 rounded-lg text-center">
+              <Bath className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+              <div className="font-semibold text-lg">{property.bathrooms}</div>
+              <div className="text-gray-600">Bathrooms</div>
+            </div>
+            <div className="bg-gray-50 p-4 rounded-lg text-center">
+              <Square className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+              <div className="font-semibold text-lg">{property.area}</div>
+              <div className="text-gray-600">Square Meters</div>
+            </div>
+          </div>
+          
+          <div className="mb-8">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Description</h3>
+            <p className="text-gray-700 leading-relaxed">{property.description}</p>
+          </div>
+          
+          <div className="mb-8">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Features</h3>
+            <div className="flex flex-wrap gap-2">
+              {property.features.map((feature, index) => (
+                <span
+                  key={index}
+                  className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
+                >
+                  {feature}
+                </span>
+              ))}
+            </div>
+          </div>
+          
+          <div className="border-t pt-8">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <img
+                  src={property.agentImage}
+                  alt={property.agent}
+                  className="w-12 h-12 rounded-full mr-4"
+                />
+                <div>
+                  <div className="font-semibold text-gray-900">{property.agent}</div>
+                  <div className="text-gray-600">Property Agent</div>
+                </div>
+              </div>
+              <button className="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                <Phone className="w-5 h-5 mr-2" />
+                Contact Agent
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const itemsPerPage = 8;
+  const totalPages = Math.ceil(filteredProperties.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentProperties = filteredProperties.slice(startIndex, startIndex + itemsPerPage);
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center">
+              <div className="flex-shrink-0">
+                <h1 className="text-2xl font-bold text-blue-600">PropertiKu</h1>
+              </div>
+            </div>
+            
+            <nav className="hidden md:flex space-x-8">
+              <a href="#" className="text-gray-900 hover:text-blue-600 px-3 py-2 text-sm font-medium">Home</a>
+              <a href="#" className="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Properties</a>
+              <a href="#" className="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Agents</a>
+              <a href="#" className="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">About</a>
+              <a href="#" className="text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Contact</a>
+            </nav>
+            
+            <div className="flex items-center space-x-4">
+              <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                List Property
+              </button>
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className="md:hidden p-2"
+              >
+                <Menu className="w-6 h-6" />
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden bg-white border-t">
+            <div className="px-4 py-2 space-y-2">
+              <a href="#" className="block text-gray-900 hover:text-blue-600 px-3 py-2 text-sm font-medium">Home</a>
+              <a href="#" className="block text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Properties</a>
+              <a href="#" className="block text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Agents</a>
+              <a href="#" className="block text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">About</a>
+              <a href="#" className="block text-gray-500 hover:text-blue-600 px-3 py-2 text-sm font-medium">Contact</a>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Hero Section */}
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div className="text-center">
+            <h1 className="text-4xl md:text-6xl font-bold mb-6">
+              Find Your Dream Property
+            </h1>
+            <p className="text-xl mb-8 opacity-90">
+              Discover the perfect home, apartment, or investment property in Indonesia
+            </p>
+            
+            {/* Search Bar */}
+            <div className="max-w-4xl mx-auto bg-white rounded-xl p-2 shadow-lg">
+              <div className="flex flex-col md:flex-row gap-2">
+                <div className="flex-1">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                    <input
+                      type="text"
+                      placeholder="Search by location, property type, or keyword..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="w-full pl-10 pr-4 py-3 border-0 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <button
+                  onClick={() => setShowFilter(!showFilter)}
+                  className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center"
+                >
+                  <Filter className="w-5 h-5 mr-2" />
+                  Filters
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Filter Panel */}
+      {showFilter && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="bg-white rounded-xl p-6 shadow-lg">
+            <h3 className="text-lg font-semibold mb-4">Advanced Filters</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Property Type</label>
+                <select
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  {propertyTypes.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Min Price</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="5000000000"
+                  step="100000000"
+                  value={priceRange[0]}
+                  onChange={(e) => handlePriceChange(e, 0)}
+                  className="w-full"
+                />
+                <span className="text-sm text-gray-600">{formatPrice(priceRange[0])}</span>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Max Price</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="5000000000"
+                  step="100000000"
+                  value={priceRange[1]}
+                  onChange={(e) => handlePriceChange(e, 1)}
+                  className="w-full"
+                />
+                <span className="text-sm text-gray-600">{formatPrice(priceRange[1])}</span>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Bedrooms</label>
+                <select
+                  value={bedrooms}
+                  onChange={(e) => setBedrooms(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  <option value="">Any</option>
+                  <option value="1">1+</option>
+                  <option value="2">2+</option>
+                  <option value="3">3+</option>
+                  <option value="4">4+</option>
+                  <option value="5">5+</option>
+                </select>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Bathrooms</label>
+                <select
+                  value={bathrooms}
+                  onChange={(e) => setBathrooms(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+                  <option value="">Any</option>
+                  <option value="1">1+</option>
+                  <option value="2">2+</option>
+                  <option value="3">3+</option>
+                  <option value="4">4+</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Properties Grid */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="flex items-center justify-between mb-8">
+          <h2 className="text-3xl font-bold text-gray-900">
+            {filteredProperties.length} Properties Found
+          </h2>
+          <div className="text-gray-600">
+            Page {currentPage} of {totalPages}
+          </div>
+        </div>
+        
+        {currentProperties.length === 0 ? (
+          <div className="text-center py-16">
+            <div className="text-gray-400 mb-4">
+              <Search className="w-16 h-16 mx-auto" />
+            </div>
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">No properties found</h3>
+            <p className="text-gray-600">Try adjusting your search criteria to find what you're looking for.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {currentProperties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
+        )}
+        
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex justify-center mt-12">
+            <nav className="inline-flex rounded-md shadow">
+              <button
+                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                disabled={currentPage === 1}
+                className="px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed rounded-l-md"
+              >
+                Previous
+              </button>
+              {[...Array(totalPages)].map((_, i) => (
+                <button
+                  key={i + 1}
+                  onClick={() => setCurrentPage(i + 1)}
+                  className={`px-4 py-2 border border-gray-300 bg-white text-sm font-medium ${
+                    currentPage === i + 1
+                      ? 'bg-blue-600 text-white'
+                      : 'text-gray-500 hover:bg-gray-50'
+                  }`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              <button
+                onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                disabled={currentPage === totalPages}
+                className="px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed rounded-r-md"
+              >
+                Next
+              </button>
+            </nav>
+          </div>
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+              <h3 className="text-2xl font-bold text-blue-400 mb-4">PropertiKu</h3>
+              <p className="text-gray-400 mb-4">
+                Your trusted partner in finding the perfect property in Indonesia.
+              </p>
+              <div className="flex space-x-4">
+                <a href="#" className="text-gray-400 hover:text-white">
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                  </svg>
+                </a>
+                <a href="#" className="text-gray-400 hover:text-white">
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/>
+                  </svg>
+                </a>
+                <a href="#" className="text-gray-400 hover:text-white">
+                  <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.561-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.737 24.009 12.017 24.009c6.624 0 11.99-5.367 11.99-11.988C24.007 5.367 18.641.001 12.017.001z"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+            
+            <div>
+              <h4 className="text-lg font-semibold mb-4">Properties</h4>
+              <ul className="space-y-2">
+                <li><a href="#" className="text-gray-400 hover:text-white">Houses</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white">Apartments</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white">Villas</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white">Penthouses</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white">Offices</a></li>
+              </ul>
+            </div>
+            
+            <div>
+              <h4 className="text-lg font-semibold mb-4">Company</h4>
+              <ul className="space-y-2">
+                <li><a href="#" className="text-gray-400 hover:text-white">About Us</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white">Our Agents</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white">Careers</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white">Blog</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white">Contact</a></li>
+              </ul>
+            </div>
+            
+            <div>
+              <h4 className="text-lg font-semibold mb-4">Contact</h4>
+              <div className="space-y-2 text-gray-400">
+                <p>123 Property Street</p>
+                <p>Jakarta, Indonesia 12345</p>
+                <p>Phone: (021) 123-4567</p>
+                <p>Email: info@propertiku.com</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+            <p>&copy; 2024 PropertiKu. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+
+      {/* Property Modal */}
+      {selectedProperty && (
+        <PropertyModal
+          property={selectedProperty}
+          onClose={() => setSelectedProperty(null)}
+        />
+      )}
+    </div>
+  );
+};
+
+export default App;
+```
